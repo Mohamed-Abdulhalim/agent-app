@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from '
 import { api, Message } from '../api';
 import { getCache, setCache } from '../store';
 import { colors, fonts } from '../theme';
-import { Empty, Icon, Notice, Scale, tap } from '../ui';
+import { Empty, FadeIn, Icon, Notice, Scale, tap, TypingDots } from '../ui';
 
 const SUGGESTIONS = ['Rates now', 'Anything urgent in my inbox?', 'What are my reminders?', 'Should I dress heavier today?', 'Any new remote roles for me?'];
 
@@ -101,18 +101,18 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
         renderItem={({ item }) => {
           const mine = item.role === 'user';
           return (
-            <View style={[st.bubbleWrap, mine ? st.right : st.left]}>
+            <FadeIn distance={8} style={[st.bubbleWrap, mine ? st.right : st.left]}>
               <Scale
                 onLongPress={() => !item.pending && copy(item)}
                 style={[st.bubble, mine ? st.mine : st.theirs, item.failed && st.failed]}
               >
                 {item.pending ? (
                   <View style={st.thinking}>
-                    <ActivityIndicator size="small" color={colors.accent} />
-                    <Text style={st.thinkingText}>Thinking, checking live data…</Text>
+                    <TypingDots />
+                    <Text style={st.thinkingText}>Checking live data</Text>
                   </View>
                 ) : (
-                  <Text selectable style={[st.text, item.failed && { color: colors.down }]}>{item.text}</Text>
+                  <Text selectable style={[st.text, mine && st.textMine, item.failed && { color: colors.down }]}>{item.text}</Text>
                 )}
               </Scale>
               {copied === item.id && <Text style={st.copied}>Copied</Text>}
@@ -126,7 +126,7 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
                   <Text style={st.retry}>Tap to retry</Text>
                 </Scale>
               )}
-            </View>
+            </FadeIn>
           );
         }}
       />
@@ -158,7 +158,7 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
           style={st.input}
         />
         <Scale onPress={() => send(text)} disabled={!text.trim() || busy} style={st.send}>
-          {busy ? <ActivityIndicator color={colors.bg} /> : <Icon name="arrow-up" size={20} color={colors.bg} />}
+          {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Icon name="arrow-up" size={20} color={colors.onPrimary} />}
         </Scale>
       </View>
     </View>
@@ -171,7 +171,8 @@ const st = StyleSheet.create({
   left: { alignSelf: 'flex-start' },
   right: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   bubble: { borderRadius: 20, paddingHorizontal: 15, paddingVertical: 11 },
-  mine: { backgroundColor: colors.userBubble, borderWidth: 1, borderColor: `${colors.accent}33`, borderBottomRightRadius: 6 },
+  mine: { backgroundColor: colors.userBubble, borderBottomRightRadius: 6 },
+  textMine: { color: colors.userText },
   theirs: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderBottomLeftRadius: 6 },
   failed: { borderColor: `${colors.down}55` },
   text: { color: colors.text, fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
@@ -200,5 +201,5 @@ const st = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 15,
   },
-  send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
 });

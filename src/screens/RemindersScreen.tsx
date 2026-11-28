@@ -5,7 +5,7 @@ import { hourLabel, MONTHS, ordinal, shortDate, WEEKDAYS } from '../format';
 import { reminderState, sortReminders, ymd } from '../reminders';
 import { getCache, setCache } from '../store';
 import { colors, fonts } from '../theme';
-import { Button, Card, Empty, Eyebrow, Field, Icon, Notice, Scale, Select, Serif, Sheet } from '../ui';
+import { Button, Card, Empty, Eyebrow, FadeIn, Fab, Field, Icon, Notice, Scale, Select, Serif, Sheet } from '../ui';
 
 const KINDS = ['Every month', 'Every week', 'Every day', 'One time'] as const;
 const KIND_VALUE: Record<(typeof KINDS)[number], Reminder['kind']> = {
@@ -163,19 +163,18 @@ export function RemindersScreen(props: { refreshKey: number }) {
         <Eyebrow>Sent to your Telegram on schedule</Eyebrow>
         <View style={st.head}>
           <Serif size={40}>Reminders</Serif>
-          <Scale onPress={() => setAdding(true)} style={st.add}>
-            <Icon name="plus" size={20} color={colors.bg} />
-          </Scale>
+          <Fab icon="plus" onPress={() => setAdding(true)} />
         </View>
         {error && <Notice text={error} onRetry={load} />}
         {sorted.length === 0 && !loading ? (
           <Empty icon="bell" title="No reminders yet" text="Add one here, or tell the agent: remind me to pay X every 1st of the month." />
         ) : (
-          sorted.map((r) => {
+          sorted.map((r, idx) => {
             const s = reminderState(r);
             const tone = s.done ? colors.up : s.expired ? colors.muted : s.late > 0 ? colors.down : s.late === 0 ? colors.accent : colors.textDim;
             return (
-              <Card key={r.id} style={[s.expired && { opacity: 0.55 }]}>
+              <FadeIn key={r.id} index={idx}>
+              <Card style={[s.expired && { opacity: 0.55 }]}>
                 <View style={st.cardTop}>
                   <View style={{ flex: 1 }}>
                     <Text style={st.title}>{r.text}</Text>
@@ -202,6 +201,7 @@ export function RemindersScreen(props: { refreshKey: number }) {
                   )}
                 </View>
               </Card>
+              </FadeIn>
             );
           })
         )}
@@ -214,7 +214,6 @@ export function RemindersScreen(props: { refreshKey: number }) {
 const st = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 120 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 20 },
-  add: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   title: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, lineHeight: 22 },
   schedule: { color: colors.muted, fontFamily: fonts.medium, fontSize: 13, marginTop: 4 },
