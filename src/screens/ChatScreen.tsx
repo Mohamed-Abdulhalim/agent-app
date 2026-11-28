@@ -86,17 +86,18 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
           <Notice text={error} onRetry={loadHistory} />
         </View>
       )}
+      {items.length === 0 ? (
+        <View style={st.emptyWrap}>
+          <Empty icon="message-circle" title="Ask your agent anything" text="Live rates, your inbox, reminders, memories. It uses the same brain as your Telegram bot." />
+        </View>
+      ) : (
       <FlatList
+        style={{ flex: 1 }}
         inverted
         data={data}
         keyExtractor={(i) => String(i.id)}
         contentContainerStyle={st.list}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={
-          <View style={{ transform: [{ scaleY: -1 }] }}>
-            <Empty icon="message-circle" title="Ask your agent anything" text="Live rates, your inbox, reminders, memories. It uses the same brain as your Telegram bot." />
-          </View>
-        }
         renderItem={({ item }) => {
           const mine = item.role === 'user';
           return (
@@ -129,9 +130,11 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
           );
         }}
       />
+      )}
       {items.length < 3 && !busy && (
         <FlatList
           horizontal
+          style={st.chipRow}
           data={SUGGESTIONS}
           keyExtractor={(s) => s}
           showsHorizontalScrollIndicator={false}
@@ -176,7 +179,9 @@ const st = StyleSheet.create({
   thinkingText: { color: colors.muted, fontFamily: fonts.medium, fontSize: 14 },
   copied: { color: colors.accent, fontFamily: fonts.bold, fontSize: 11, marginTop: 4, marginHorizontal: 6 },
   retry: { color: colors.down, fontFamily: fonts.bold, fontSize: 12, marginTop: 4, marginHorizontal: 6 },
-  chips: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
+  emptyWrap: { flex: 1, justifyContent: 'center' },
+  chipRow: { flexGrow: 0, flexShrink: 0 },
+  chips: { paddingHorizontal: 16, paddingBottom: 10, gap: 8, alignItems: 'center' },
   chip: { backgroundColor: colors.surfaceHi, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9 },
   chipText: { color: colors.textDim, fontFamily: fonts.semibold, fontSize: 13 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg },
