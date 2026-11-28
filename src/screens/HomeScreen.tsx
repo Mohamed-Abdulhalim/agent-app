@@ -6,7 +6,7 @@ import { ago, egp, num, pct } from '../format';
 import { reminderState, sortReminders } from '../reminders';
 import { getCache, setCache } from '../store';
 import { colors, fonts } from '../theme';
-import { Card, Eyebrow, Icon, IconName, Notice, Scale, Serif } from '../ui';
+import { Card, Eyebrow, FadeIn, Icon, IconName, Notice, Scale, Serif, Skeleton } from '../ui';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -16,14 +16,14 @@ function greeting(): string {
   return 'Good evening';
 }
 
-function Stat(props: { label: string; value: string; sub?: string; tone?: string }) {
+function Stat(props: { label: string; value: string; sub?: string; subTone?: string }) {
   return (
     <View style={st.stat}>
       <Text style={st.statLabel}>{props.label}</Text>
-      <Text style={[st.statValue, props.tone ? { color: props.tone } : null]} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={st.statValue} numberOfLines={1} adjustsFontSizeToFit>
         {props.value}
       </Text>
-      {props.sub ? <Text style={st.statSub}>{props.sub}</Text> : null}
+      {props.sub ? <Text style={[st.statSub, props.subTone ? { color: props.subTone } : null]}>{props.sub}</Text> : null}
     </View>
   );
 }
@@ -93,7 +93,7 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
       contentContainerStyle={st.scroll}
       refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.accent} colors={[colors.accent]} progressBackgroundColor={colors.surface} />}
     >
-      <LinearGradient colors={[`${colors.accentDeep}55`, colors.bg]} style={st.glow} pointerEvents="none" />
+      <LinearGradient colors={['rgba(200,180,138,0.08)', 'rgba(11,11,12,0)']} style={st.glow} pointerEvents="none" />
       <Eyebrow>{d?.day ? `${d.day.label} · ${d.day.type}` : 'Your day'}</Eyebrow>
       <Serif size={40} style={{ marginTop: 6 }}>{greeting()}, Mohamed</Serif>
       <Text style={st.updated}>{at ? `Updated ${ago(at)}${loading ? ' · refreshing' : ''}` : loading ? 'Loading your day…' : 'Pull down to load'}</Text>
@@ -101,6 +101,23 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
       {error && <Notice text={error} onRetry={load} />}
       {d?.errors?.length ? <Notice kind="info" text={`Some sources did not answer: ${d.errors.join(', ')}`} /> : null}
 
+      {!home ? (
+        <Card>
+          <Skeleton width={70} height={10} />
+          <Skeleton width={150} height={12} style={{ marginTop: 18 }} />
+          <Skeleton width={200} height={34} radius={10} style={{ marginTop: 10 }} />
+          <Skeleton width={'80%'} height={12} style={{ marginTop: 12 }} />
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 22 }}>
+            <Skeleton width={'45%'} height={40} radius={10} />
+            <Skeleton width={'45%'} height={40} radius={10} />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
+            <Skeleton width={'45%'} height={40} radius={10} />
+            <Skeleton width={'45%'} height={40} radius={10} />
+          </View>
+        </Card>
+      ) : (
+      <FadeIn index={0}>
       <Card>
         <View style={st.cardHead}>
           <Eyebrow>Money</Eyebrow>
@@ -119,14 +136,17 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
             label="Your SLC"
             value={egp(slcEgp)}
             sub={m?.slc ? `$${num(slcUsd, 0)} · ${pct(m.slc.change24h)}` : undefined}
-            tone={m?.slc?.change24h == null ? undefined : m.slc.change24h >= 0 ? colors.up : colors.down}
+            subTone={m?.slc?.change24h == null ? undefined : m.slc.change24h >= 0 ? colors.up : colors.down}
           />
           <Stat label="Gold 24K / g" value={egp(m?.gold?.g24)} />
           <Stat label="Gold 21K / g" value={egp(m?.gold?.g21)} />
         </View>
       </Card>
+      </FadeIn>
+      )}
 
       {w && (
+        <FadeIn index={1}>
         <Card>
           <View style={st.cardHead}>
             <Eyebrow>{`Weather · ${w.place}`}</Eyebrow>
@@ -144,8 +164,10 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
           <Row icon="wind" label="Wind" value={w.windMax == null ? '–' : `${w.windMax} km/h`} />
           {w.tomorrow && <Row icon="calendar" label="Tomorrow" value={`${w.tomorrow.max}° / ${w.tomorrow.min}°${w.tomorrow.rainPct ? ` · rain ${w.tomorrow.rainPct}%` : ''}`} />}
         </Card>
+        </FadeIn>
       )}
 
+      <FadeIn index={2}>
       <Card>
         <View style={st.cardHead}>
           <Eyebrow>Coming up</Eyebrow>
@@ -170,8 +192,10 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
           })
         )}
       </Card>
+      </FadeIn>
 
       {d?.inbox && (
+        <FadeIn index={3}>
         <Card>
           <View style={st.cardHead}>
             <Eyebrow>{`Inbox · ${d.inbox.unread} unread`}</Eyebrow>
@@ -193,9 +217,11 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
             ))
           )}
         </Card>
+        </FadeIn>
       )}
 
       {jobs.length > 0 && (
+        <FadeIn index={4}>
         <Card>
           <Eyebrow style={{ marginBottom: 12 }}>Fresh roles</Eyebrow>
           {jobs.map((j) => (
@@ -211,6 +237,7 @@ export function HomeScreen(props: { onOpenReminders: () => void; onAsk: (text: s
             </Scale>
           ))}
         </Card>
+        </FadeIn>
       )}
     </ScrollView>
   );
@@ -224,17 +251,17 @@ const st = StyleSheet.create({
   link: { color: colors.accent, fontFamily: fonts.bold, fontSize: 13 },
   pill: { fontFamily: fonts.bold, fontSize: 12 },
   heroLabel: { color: colors.textDim, fontFamily: fonts.semibold, fontSize: 13, marginBottom: 4 },
-  hero: { color: colors.text, fontFamily: fonts.heavy, fontSize: 36, letterSpacing: -0.5 },
+  hero: { color: colors.text, fontFamily: fonts.heavy, fontSize: 38, letterSpacing: -1, fontVariant: ['tabular-nums'] },
   heroUnit: { color: colors.muted, fontFamily: fonts.bold, fontSize: 18 },
   heroSub: { color: colors.textDim, fontFamily: fonts.medium, fontSize: 13, marginTop: 4, marginBottom: 14 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 },
   stat: { width: '50%', padding: 5 },
   statLabel: { color: colors.muted, fontFamily: fonts.semibold, fontSize: 12, marginBottom: 4 },
-  statValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 },
+  statValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 17, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
   statSub: { color: colors.muted, fontFamily: fonts.medium, fontSize: 11, marginTop: 2 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.line },
   rowLabel: { flex: 1, color: colors.textDim, fontFamily: fonts.medium, fontSize: 14, marginLeft: 10 },
-  rowValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 14 },
+  rowValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 14, fontVariant: ['tabular-nums'] },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   itemTitle: { color: colors.text, fontFamily: fonts.semibold, fontSize: 15 },

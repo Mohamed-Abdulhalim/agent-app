@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from '
 import { api, Message } from '../api';
 import { getCache, setCache } from '../store';
 import { colors, fonts } from '../theme';
-import { Empty, Icon, Notice, Scale, tap } from '../ui';
+import { Empty, FadeIn, Icon, Notice, Scale, tap, TypingDots } from '../ui';
 
 const SUGGESTIONS = ['Rates now', 'Anything urgent in my inbox?', 'What are my reminders?', 'Should I dress heavier today?', 'Any new remote roles for me?'];
 
@@ -86,32 +86,33 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
           <Notice text={error} onRetry={loadHistory} />
         </View>
       )}
+      {items.length === 0 ? (
+        <View style={st.emptyWrap}>
+          <Empty icon="message-circle" title="Ask your agent anything" text="Live rates, your inbox, reminders, memories. It uses the same brain as your Telegram bot." />
+        </View>
+      ) : (
       <FlatList
+        style={{ flex: 1 }}
         inverted
         data={data}
         keyExtractor={(i) => String(i.id)}
         contentContainerStyle={st.list}
         keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={
-          <View style={{ transform: [{ scaleY: -1 }] }}>
-            <Empty icon="message-circle" title="Ask your agent anything" text="Live rates, your inbox, reminders, memories. It uses the same brain as your Telegram bot." />
-          </View>
-        }
         renderItem={({ item }) => {
           const mine = item.role === 'user';
           return (
-            <View style={[st.bubbleWrap, mine ? st.right : st.left]}>
+            <FadeIn distance={8} style={[st.bubbleWrap, mine ? st.right : st.left]}>
               <Scale
                 onLongPress={() => !item.pending && copy(item)}
                 style={[st.bubble, mine ? st.mine : st.theirs, item.failed && st.failed]}
               >
                 {item.pending ? (
                   <View style={st.thinking}>
-                    <ActivityIndicator size="small" color={colors.accent} />
-                    <Text style={st.thinkingText}>Thinking, checking live data…</Text>
+                    <TypingDots />
+                    <Text style={st.thinkingText}>Checking live data</Text>
                   </View>
                 ) : (
-                  <Text selectable style={[st.text, item.failed && { color: colors.down }]}>{item.text}</Text>
+                  <Text selectable style={[st.text, mine && st.textMine, item.failed && { color: colors.down }]}>{item.text}</Text>
                 )}
               </Scale>
               {copied === item.id && <Text style={st.copied}>Copied</Text>}
@@ -125,13 +126,15 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
                   <Text style={st.retry}>Tap to retry</Text>
                 </Scale>
               )}
-            </View>
+            </FadeIn>
           );
         }}
       />
+      )}
       {items.length < 3 && !busy && (
         <FlatList
           horizontal
+          style={st.chipRow}
           data={SUGGESTIONS}
           keyExtractor={(s) => s}
           showsHorizontalScrollIndicator={false}
@@ -155,7 +158,7 @@ export function ChatScreen(props: { draft: string | null; onDraftUsed: () => voi
           style={st.input}
         />
         <Scale onPress={() => send(text)} disabled={!text.trim() || busy} style={st.send}>
-          {busy ? <ActivityIndicator color={colors.bg} /> : <Icon name="arrow-up" size={20} color={colors.bg} />}
+          {busy ? <ActivityIndicator color={colors.onPrimary} /> : <Icon name="arrow-up" size={20} color={colors.onPrimary} />}
         </Scale>
       </View>
     </View>
@@ -168,7 +171,8 @@ const st = StyleSheet.create({
   left: { alignSelf: 'flex-start' },
   right: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   bubble: { borderRadius: 20, paddingHorizontal: 15, paddingVertical: 11 },
-  mine: { backgroundColor: colors.userBubble, borderWidth: 1, borderColor: `${colors.accent}33`, borderBottomRightRadius: 6 },
+  mine: { backgroundColor: colors.userBubble, borderBottomRightRadius: 6 },
+  textMine: { color: colors.userText },
   theirs: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderBottomLeftRadius: 6 },
   failed: { borderColor: `${colors.down}55` },
   text: { color: colors.text, fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
@@ -176,7 +180,9 @@ const st = StyleSheet.create({
   thinkingText: { color: colors.muted, fontFamily: fonts.medium, fontSize: 14 },
   copied: { color: colors.accent, fontFamily: fonts.bold, fontSize: 11, marginTop: 4, marginHorizontal: 6 },
   retry: { color: colors.down, fontFamily: fonts.bold, fontSize: 12, marginTop: 4, marginHorizontal: 6 },
-  chips: { paddingHorizontal: 16, paddingBottom: 10, gap: 8 },
+  emptyWrap: { flex: 1, justifyContent: 'center' },
+  chipRow: { flexGrow: 0, flexShrink: 0 },
+  chips: { paddingHorizontal: 16, paddingBottom: 10, gap: 8, alignItems: 'center' },
   chip: { backgroundColor: colors.surfaceHi, borderWidth: 1, borderColor: colors.line, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 9 },
   chipText: { color: colors.textDim, fontFamily: fonts.semibold, fontSize: 13 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg },
@@ -195,5 +201,5 @@ const st = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 15,
   },
-  send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  send: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
 });

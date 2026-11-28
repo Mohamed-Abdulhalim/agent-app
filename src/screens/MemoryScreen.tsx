@@ -3,7 +3,7 @@ import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react
 import { api, Memory } from '../api';
 import { getCache, setCache } from '../store';
 import { colors, fonts } from '../theme';
-import { Button, Card, Empty, Eyebrow, Field, Icon, IconName, Notice, Scale, Select, Serif, Sheet } from '../ui';
+import { Button, Card, Empty, Eyebrow, FadeIn, Fab, Field, Icon, IconName, Notice, Scale, Select, Serif, Sheet } from '../ui';
 
 const CATEGORIES = ['money', 'work', 'deadline', 'person', 'project', 'preference', 'other'] as const;
 const LABEL: Record<string, string> = {
@@ -99,16 +99,15 @@ export function MemoryScreen(props: { refreshKey: number }) {
         <Eyebrow>{`${list.length} things your agent knows`}</Eyebrow>
         <View style={st.head}>
           <Serif size={40}>Memory</Serif>
-          <Scale onPress={() => setAdding(true)} style={st.add}>
-            <Icon name="plus" size={20} color={colors.bg} />
-          </Scale>
+          <Fab icon="plus" onPress={() => setAdding(true)} />
         </View>
         {error && <Notice text={error} onRetry={load} />}
         {groups.length === 0 && !loading ? (
           <Empty icon="cpu" title="Nothing saved yet" text="Tell the agent something worth keeping, or add it here. Both the app and Telegram use these." />
         ) : (
-          groups.map((g) => (
-            <Card key={g.c}>
+          groups.map((g, idx) => (
+            <FadeIn key={g.c} index={idx}>
+            <Card>
               <View style={st.groupHead}>
                 <Icon name={ICON[g.c]} size={15} color={colors.accent} />
                 <Eyebrow>{LABEL[g.c]}</Eyebrow>
@@ -122,6 +121,7 @@ export function MemoryScreen(props: { refreshKey: number }) {
                 </View>
               ))}
             </Card>
+            </FadeIn>
           ))
         )}
       </ScrollView>
@@ -137,7 +137,6 @@ export function MemoryScreen(props: { refreshKey: number }) {
 const st = StyleSheet.create({
   scroll: { padding: 20, paddingBottom: 120 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 20 },
-  add: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10 },
   itemLine: { borderTopWidth: 1, borderTopColor: colors.line },

@@ -3,8 +3,8 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Keyboard, KeyboardAvoidingView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatScreen } from './src/screens/ChatScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
@@ -48,6 +48,15 @@ function Shell() {
     };
   }, []);
 
+  const fade = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    fade.setValue(0);
+    const anim = Animated.timing(fade, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [tab, fade]);
+
   const go = useCallback((t: Tab) => {
     setTab(t);
     setSeen((prev) => (prev.has(t) ? prev : new Set(prev).add(t)));
@@ -81,9 +90,16 @@ function Shell() {
     <KeyboardAvoidingView behavior="padding" style={[st.root, { paddingTop: insets.top }]}>
       <View style={{ flex: 1 }}>
         {TABS.filter((t) => seen.has(t.id)).map((t) => (
-          <View key={t.id} style={[StyleSheet.absoluteFill, { display: t.id === tab ? 'flex' : 'none' }]}>
+          <Animated.View
+            key={t.id}
+            style={[
+              StyleSheet.absoluteFill,
+              { display: t.id === tab ? 'flex' : 'none' },
+              t.id === tab && { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] },
+            ]}
+          >
             {screen(t.id)}
-          </View>
+          </Animated.View>
         ))}
       </View>
       {!keyboard && (
@@ -93,9 +109,10 @@ function Shell() {
             return (
               <Scale key={t.id} onPress={() => go(t.id)} style={st.tab}>
                 <View style={[st.tabIcon, active && st.tabIconActive]}>
-                  <Icon name={t.icon} size={19} color={active ? colors.accent : colors.muted} />
+                  <Icon name={t.icon} size={19} color={active ? colors.text : colors.muted} />
                 </View>
-                <Text style={[st.tabText, active && { color: colors.text }]}>{t.label}</Text>
+                <Text style={[st.tabText, active && { color: colors.text, fontFamily: fonts.bold }]}>{t.label}</Text>
+                <View style={[st.tabMark, active && st.tabMarkActive]} />
               </Scale>
             );
           })}
@@ -131,9 +148,11 @@ export default function App() {
 
 const st = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg, paddingTop: 8 },
+  bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.bg, paddingTop: 10 },
   tab: { flex: 1, alignItems: 'center' },
   tabIcon: { width: 46, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  tabIconActive: { backgroundColor: colors.accentSoft },
+  tabIconActive: { backgroundColor: 'rgba(255,246,230,0.07)' },
+  tabMark: { width: 4, height: 4, borderRadius: 2, marginTop: 4, backgroundColor: 'transparent' },
+  tabMarkActive: { backgroundColor: colors.accent },
   tabText: { color: colors.muted, fontFamily: fonts.semibold, fontSize: 11, marginTop: 3 },
 });
